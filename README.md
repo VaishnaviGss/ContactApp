@@ -1,50 +1,78 @@
-# Welcome to your Expo app 👋
+# ContactApp (Expo Router + Offline Contacts)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An offline-first Contacts application built with Expo SDK 54, Expo Router, SQLite, TanStack Query, and local push notifications. Supports CRUD, search, sort, deep linking, sharing, and manual sync with a mock remote API.
 
-## Get started
+## Features
 
-1. Install dependencies
+- CRUD: Create, view, edit, delete contacts with multiple emails & phone numbers.
+- Offline storage: SQLite (`lib/db.ts`) with lightweight sync layer (`lib/sync.ts`).
+- Deep Linking: Scheme `contactapp://` opens specific contact (e.g. `contactapp://contacts/123`).
+- Share: Share a contact's details + deep link via the system Share sheet.
+- Image: Pick from gallery or capture using camera.
+- Local Notifications: Triggered on Call or Message actions.
+- Search & Sort: Filter contacts, toggle sort A–Z or by DOB.
+- Manual Sync: "Sync" button reconciles local and mock remote (stub).
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting Started
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Press `w`, `a`, or `i` to open Web, Android, or iOS.
 
-## Learn more
+## Project Structure Highlights
 
-To learn more about developing your project with Expo, look at the following resources:
+| Path                         | Purpose                                         |
+| ---------------------------- | ----------------------------------------------- |
+| `lib/db.ts`                  | SQLite initialization & CRUD operations         |
+| `lib/types.ts`               | Shared TypeScript models                        |
+| `lib/sync.ts`                | Simple two-way sync logic (stub remote)         |
+| `lib/api.ts`                 | Mock remote API calls (replace base URL)        |
+| `lib/notifications.ts`       | Local notification helpers                      |
+| `lib/queryClient.ts`         | TanStack Query client configuration             |
+| `app/_layout.tsx`            | Root layout with providers & route registration |
+| `app/(tabs)/contacts.tsx`    | Contacts list (search/sort/sync)                |
+| `app/contacts/new.tsx`       | New contact form                                |
+| `app/contacts/[id].tsx`      | Contact detail (share/call/message/delete)      |
+| `app/contacts/edit/[id].tsx` | Edit contact form                               |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Deep Linking
 
-## Join the community
+Scheme is set to `contactapp`. Example link:
 
-Join our community of developers creating universal apps.
+```
+contactapp://contacts/<CONTACT_ID>
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+On Android, intent filters are configured in `app.json` to open the app when such a URL is tapped.
+
+## Notifications
+
+Permissions are requested at app start (`initNotifications`). Actions:
+
+- Call: Schedules a notification "Calling <Name>...".
+- Message: Schedules a notification containing message text.
+
+## Sync Logic
+
+`Sync` button pulls remote contacts and pushes local changes. Remote API is a stub; replace `API_BASE` in `lib/api.ts` with a real service to enable actual sync.
+
+## Extending
+
+- Add validation for email/phone fields before saving.
+- Add avatar upload to remote server in `pushRemoteContact`.
+- Implement background sync (AppState listener + interval).
+
+## Scripts
+
+```bash
+npm run android
+npm run ios
+npm run web
+```
+
+## License
+
+Internal/demo use only. Replace or add a license as needed.
